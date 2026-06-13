@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>価格比較ツール</title>
+<style>
+  body { font-family: sans-serif; padding: 20px; }
+  input { margin: 5px; padding: 5px; }
+  table { border-collapse: collapse; margin-top: 20px; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+  th { background: #f0f0f0; }
+</style>
+</head>
+<body>
+
+<h2>価格比較ツール（G単価対応）</h2>
+
+<div>
+  <input id="store" placeholder="店名">
+  <input id="price" type="number" placeholder="価格(円)">
+  <input id="weight" type="number" placeholder="内容量(g)">
+  <input id="quantity" type="number" placeholder="個数">  <!-- ← 追加！ -->
+  <button onclick="addItem()">追加</button>
+</div>
+
+<table id="resultTable">
+  <tr>
+    <th>店名</th>
+    <th>価格</th>
+    <th>内容量(g)</th>
+    <th>単価</th> <!-- ← ここだけ変更！ -->
+  </tr>
+</table>
+
+<script>
+  const table = document.getElementById("resultTable");
+
+  function addItem() {
+    const store = document.getElementById("store").value;
+    const price = parseFloat(document.getElementById("price").value);
+    const weight = parseFloat(document.getElementById("weight").value);
+
+    if (!store || !price || !weight) {
+      alert("すべて入力してください");
+      return;
+    }
+
+    const unitPrice = price / weight;
+
+    const row = table.insertRow(-1);
+    row.insertCell(0).innerText = store;
+    row.insertCell(1).innerText = price + "円";
+    row.insertCell(2).innerText = weight + "g";
+    row.insertCell(3).innerText = unitPrice.toFixed(3) + "円/g";
+
+    sortTable();
+  }
+
+  function sortTable() {
+    const rows = Array.from(table.rows).slice(1);
+
+    rows.sort((a, b) => {
+      const aVal = parseFloat(a.cells[3].innerText);
+      const bVal = parseFloat(b.cells[3].innerText);
+      return aVal - bVal;
+    });
+
+    rows.forEach(r => table.appendChild(r));
+  }
+</script>
+
+</body>
+</html>
+
